@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Leaflet Tiles - Polygons (Census Blocks)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+      html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.vectorgrid/dist/Leaflet.VectorGrid.bundled.js"></script>
+    <script>
+      const map = L.map("map");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(map);
+
+      L.vectorGrid.protobuf("http://localhost:3000/polygons/tiles/{z}/{x}/{y}.mvt", {
+        vectorTileLayerStyles: {
+          polygons_layer: {
+            fillColor: "#50C878",
+            fillOpacity: 0.4,
+            color: "#2F5233",
+            weight: 1
+          }
+        }
+      }).addTo(map);
+
+      fetch("http://localhost:3000/polygons/bounds")
+        .then(r => r.json())
+        .then(data => {
+          if (data.bbox) {
+            const coords = data.bbox.match(/BOX\(([-\d.]+) ([-\d.]+),([-\d.]+) ([-\d.]+)\)/);
+            if (coords) {
+              map.fitBounds([[parseFloat(coords[2]), parseFloat(coords[1])], [parseFloat(coords[4]), parseFloat(coords[3])]]);
+            }
+          }
+        });
+    </script>
+  </body>
+</html>
+

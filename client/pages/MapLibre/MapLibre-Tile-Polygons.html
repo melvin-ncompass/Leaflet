@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MapLibre Tiles - Polygons (Census Blocks)</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" />
+    <style>
+      html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <script>
+      fetch("http://localhost:3000/polygons/bounds")
+        .then(r => r.json())
+        .then(data => {
+          let center = [-74.006, 40.7128], zoom = 12;
+          if (data.bbox) {
+            const coords = data.bbox.match(/BOX\(([-\d.]+) ([-\d.]+),([-\d.]+) ([-\d.]+)\)/);
+            if (coords) {
+              center = [(parseFloat(coords[1]) + parseFloat(coords[3])) / 2, (parseFloat(coords[2]) + parseFloat(coords[4])) / 2];
+              zoom = Math.floor(Math.log2(360 / Math.max(parseFloat(coords[4]) - parseFloat(coords[2]), parseFloat(coords[3]) - parseFloat(coords[1])))) - 1;
+            }
+          }
+          const map = new maplibregl.Map({
+            container: "map",
+            style: {
+              version: 8,
+              sources: {
+                osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256 },
+                data: { type: "vector", tiles: ["http://localhost:3000/polygons/tiles/{z}/{x}/{y}.mvt"], maxzoom: 18 }
+              },
+              layers: [
+                { id: "osm", type: "raster", source: "osm" },
+                { id: "polygons", type: "fill", source: "data", "source-layer": "polygons_layer", paint: { "fill-color": "#d61e1e", "fill-opacity": 0.4 } },
+                { id: "polygons-line", type: "line", source: "data", "source-layer": "polygons_layer", paint: { "line-color": "#2F5233", "line-width": 1 } }
+              ]
+            },
+            center, zoom
+          });
+          map.addControl(new maplibregl.NavigationControl());
+        });
+    </script>
+  </body>
+</html>
+

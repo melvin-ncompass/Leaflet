@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MapLibre GeoJSON - Polygons (Census Blocks)</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" />
+    <style>
+      html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <script>
+      fetch("http://localhost:3000/polygons/geojson")
+        .then(r => r.json())
+        .then(geojson => {
+          const map = new maplibregl.Map({
+            container: "map",
+            style: {
+              version: 8,
+              sources: {
+                osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256 },
+                data: { type: "geojson", data: geojson }
+              },
+              layers: [
+                { id: "osm", type: "raster", source: "osm" },
+                { id: "polygons", type: "fill", source: "data", paint: { "fill-color": "#50C878", "fill-opacity": 0.4 } },
+                { id: "polygons-line", type: "line", source: "data", paint: { "line-color": "#2F5233", "line-width": 1 } }
+              ]
+            },
+            center: [-74.006, 40.7128], zoom: 12
+          });
+          map.addControl(new maplibregl.NavigationControl());
+        });
+    </script>
+  </body>
+</html>
+

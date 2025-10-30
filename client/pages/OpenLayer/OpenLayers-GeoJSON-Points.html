@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OpenLayers GeoJSON - Points (Subway Stations)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.1.0/ol.css" />
+    <style>
+      html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script src="https://cdn.jsdelivr.net/npm/ol@v9.1.0/dist/ol.js"></script>
+    <script>
+      fetch("http://localhost:3000/points/geojson")
+        .then(r => r.json())
+        .then(geojson => {
+          const source = new ol.source.Vector({
+            features: new ol.format.GeoJSON().readFeatures(geojson, {
+              dataProjection: "EPSG:4326",
+              featureProjection: "EPSG:3857"
+            })
+          });
+          const map = new ol.Map({
+            target: "map",
+            layers: [
+              new ol.layer.Tile({ source: new ol.source.OSM() }),
+              new ol.layer.Vector({
+                source,
+                style: new ol.style.Style({
+                  image: new ol.style.Circle({
+                    radius: 6,
+                    fill: new ol.style.Fill({ color: "#4169E1" }),
+                    stroke: new ol.style.Stroke({ color: "#FFFFFF", width: 2 })
+                  })
+                })
+              })
+            ],
+            view: new ol.View({ center: ol.proj.fromLonLat([-74.006, 40.7128]), zoom: 12 })
+          });
+          const extent = source.getExtent();
+          if (extent) map.getView().fit(extent, { padding: [50, 50, 50, 50] });
+        });
+    </script>
+  </body>
+</html>
+
